@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Project Specific
+vault.key
+data/mock_statement.csv
+reports/*.html
+!reports/.gitkeep
+
+# OS
+.DS_Store

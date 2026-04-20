@@ -1,0 +1,10 @@
+pandas
+numpy
+scikit-learn
+plotly
+cryptography
+pydantic
+python-dotenv
+fpdf2
+pytest
+openpyxl\nxlrd
