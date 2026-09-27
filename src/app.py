@@ -1,3 +1,4 @@
+import hashlib
 import os
 import sys
 from datetime import datetime
@@ -8,7 +9,15 @@ from visualizer import DataVisualizer
 from protector import ReportProtector
 from ml_categorizer import MLCategorizer
 
-def generate_markdown_report(summary, anomalies, insights, output_dir, file_name):
+def sha256_of_file(path):
+    """Return the SHA-256 fingerprint of the input statement."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def generate_markdown_report(summary, anomalies, insights, output_dir, file_name, fingerprint):
     income = summary['Total_Income']
     spending = abs(summary['Total_Spending'])
     savings_rate = ((income - spending) / income * 100) if income > 0 else 0
@@ -21,8 +30,8 @@ def generate_markdown_report(summary, anomalies, insights, output_dir, file_name
 ## 🛡️ 1. Analytics Engine Status
 The audit was performed using local-first processing.
 - **Categorization Logic:** Machine Learning (Random Forest)
-- **Data Integrity (SHA-256):** Verified
-- **Encryption Algorithm:** AES-256
+- **Input Fingerprint (SHA-256):** `{fingerprint}`
+- **Report Encryption:** Fernet (AES-128-CBC + HMAC-SHA256)
 - **ML Engine:** Unsupervised Isolation Forest (Anomalies)
 - **Transaction Depth:** {summary['Transaction_Count']} entries analyzed.
 
@@ -76,6 +85,8 @@ def run_pipeline(file_path):
         os.makedirs(result_folder)
 
     print(f"\n--- AUDIT START: {file_name} ---")
+    fingerprint = sha256_of_file(abs_file_path)
+    print(f"SHA-256: {fingerprint}")
     
     # 1. Bootstrapping ML Categorizer (Training)
     mock_db_path = os.path.join(base_dir, "data", "mock_statement.csv")
@@ -112,7 +123,7 @@ def run_pipeline(file_path):
     viz.plot_daily_trend()
 
     # 7. Reporting & Security
-    report_path = generate_markdown_report(summary, anomalies, insights, result_folder, file_name)
+    report_path = generate_markdown_report(summary, anomalies, insights, result_folder, file_name, fingerprint)
     vault_path = os.path.join(base_dir, "vault.key")
     protector = ReportProtector(key_path=vault_path)
     for f in ["category_spend.png", "daily_trend.png", "audit_summary.md"]:

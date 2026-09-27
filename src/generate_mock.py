@@ -47,7 +47,9 @@ def generate_mock_data(n_rows=250):
                          "Amount_EUR": amt, "Category": cat})
 
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    output_path = os.path.join(base_dir, "data", "mock_statement.csv")
+    data_dir = os.path.join(base_dir, "data")
+    os.makedirs(data_dir, exist_ok=True)
+    output_path = os.path.join(data_dir, "mock_statement.csv")
     df = pd.DataFrame(data).sort_values(by="Date")
     df.to_csv(output_path, index=False)
     print(f"ML Training dataset generated with {len(df)} rows at {output_path}")

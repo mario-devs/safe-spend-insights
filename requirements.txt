@@ -7,4 +7,5 @@ pydantic
 python-dotenv
 fpdf2
 pytest
-openpyxl\nxlrd
+openpyxl
+xlrd

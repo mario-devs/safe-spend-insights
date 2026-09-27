@@ -13,3 +13,7 @@ reports/*.html
 
 # OS
 .DS_Store
+
+# Generated output
+data/
+results/
